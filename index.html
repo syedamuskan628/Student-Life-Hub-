@@ -1,0 +1,1022 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Life Hub</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f2ff;
+    color: #302b45;
+}
+
+header {
+    background: linear-gradient(135deg,#7666e9,#9b8af5);
+    color: white;
+    text-align: center;
+    padding: 30px 15px;
+}
+
+header h1 {
+    margin: 0 0 10px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 22px;
+}
+
+.welcome, .card, .stat-card {
+    background: white;
+    padding: 22px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.04);
+}
+
+h2, .section-title {
+    color: #6c63ff;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 15px;
+}
+
+.stat-card {
+    text-align: center;
+}
+
+.stat-card h3 {
+    font-size: 28px;
+    color: #6c63ff;
+    margin: 5px;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 20px 0;
+}
+
+button {
+    background: #6c63ff;
+    color: white;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 14px;
+    margin: 5px 0;
+}
+
+button:hover {
+    background: #574bd8;
+}
+
+.secondary {
+    background: #e9e6ff;
+    color: #5c50c9;
+}
+
+.delete {
+    background: #e76a7a;
+}
+
+.complete {
+    background: #48a879;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 18px;
+}
+
+.card p {
+    color: #777;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    font-size: 15px;
+    font-family: inherit;
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.view {
+    display: none;
+}
+
+.view.active {
+    display: block;
+}
+
+.item {
+    background: #f7f6ff;
+    padding: 15px;
+    margin-top: 12px;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+
+.item p {
+    white-space: pre-wrap;
+}
+
+.item.completed {
+    opacity: .6;
+}
+
+.item.completed strong {
+    text-decoration: line-through;
+}
+
+.back {
+    background: #e9e6ff;
+    color: #5c50c9;
+}
+
+.timer-card {
+    text-align: center;
+    max-width: 550px;
+    margin: 25px auto;
+}
+
+.timer-display {
+    font-size: 65px;
+    font-weight: bold;
+    color: #6c63ff;
+    margin: 25px 0;
+}
+
+.exam-days {
+    color: #6c63ff;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.empty {
+    color: #888;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #777;
+}
+
+@media(max-width:700px) {
+    .stats {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .container {
+        padding: 14px;
+    }
+
+    .timer-display {
+        font-size: 48px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🎓 Student Life Hub</h1>
+    <p>Your college life, organized in one place.</p>
+</header>
+
+<main class="container">
+
+<section class="welcome">
+    <h2>Welcome, Student! 👋</h2>
+    <p>Stay organized. Study smarter. Achieve more.</p>
+    <p id="todayDate"></p>
+</section>
+
+<!-- STATISTICS -->
+
+<section class="stats">
+    <div class="stat-card">
+        <h3 id="taskCount">0</h3>
+        <p>Assignments</p>
+    </div>
+
+    <div class="stat-card">
+        <h3 id="completedCount">0</h3>
+        <p>Completed</p>
+    </div>
+
+    <div class="stat-card">
+        <h3 id="notesCount">0</h3>
+        <p>Saved Notes</p>
+    </div>
+
+    <div class="stat-card">
+        <h3 id="classCount">0</h3>
+        <p>Classes</p>
+    </div>
+</section>
+
+<!-- NAVIGATION -->
+
+<nav>
+    <button onclick="showView('homeView')">🏠 Home</button>
+    <button onclick="showView('assignmentsView')">📚 Assignments</button>
+    <button onclick="showView('timetableView')">📅 Timetable</button>
+    <button onclick="showView('attendanceView')">📊 Attendance</button>
+    <button onclick="showView('notesView')">📝 Notes</button>
+    <button onclick="showView('todoView')">✅ To-do</button>
+    <button onclick="showView('studyTimerView')">⏱️ Study Timer</button>
+    <button onclick="showView('examView')">🎯 Exams</button>
+</nav>
+
+<!-- HOME -->
+
+<section id="homeView" class="view active">
+
+<h2>My Dashboard</h2>
+
+<div class="cards">
+
+<div class="card">
+<h3>📚 Assignments</h3>
+<p>Manage academic deadlines.</p>
+<button onclick="showView('assignmentsView')">Open</button>
+</div>
+
+<div class="card">
+<h3>📅 Timetable</h3>
+<p>Organize weekly classes.</p>
+<button onclick="showView('timetableView')">Open</button>
+</div>
+
+<div class="card">
+<h3>📊 Attendance</h3>
+<p>Calculate attendance percentage.</p>
+<button onclick="showView('attendanceView')">Open</button>
+</div>
+
+<div class="card">
+<h3>📝 Study Notes</h3>
+<p>Create and manage notes.</p>
+<button onclick="showView('notesView')">Open</button>
+</div>
+
+<div class="card">
+<h3>✅ To-do List</h3>
+<p>Track daily activities.</p>
+<button onclick="showView('todoView')">Open</button>
+</div>
+
+<div class="card">
+<h3>⏱️ Study Timer</h3>
+<p>Improve your focus.</p>
+<button onclick="showView('studyTimerView')">Open</button>
+</div>
+
+<div class="card">
+<h3>🎯 Exam Countdown</h3>
+<p>Track upcoming exams.</p>
+<button onclick="showView('examView')">Open</button>
+</div>
+
+</div>
+</section>
+
+<!-- ASSIGNMENTS -->
+
+<section id="assignmentsView" class="view">
+
+<button class="back" onclick="showView('homeView')">← Home</button>
+
+<div class="card">
+<h2>📚 My Assignments</h2>
+
+<input id="assignmentName" placeholder="Assignment name">
+<input id="assignmentDate" type="date">
+
+<button onclick="addAssignment()">Add Assignment</button>
+
+<div id="assignmentList"></div>
+</div>
+</section>
+
+<!-- TIMETABLE -->
+
+<section id="timetableView" class="view">
+
+<button class="back" onclick="showView('homeView')">← Home</button>
+
+<div class="card">
+<h2>📅 My Timetable</h2>
+
+<input id="subjectName" placeholder="Subject name">
+
+<select id="classDay">
+<option value="">Select day</option>
+<option>Monday</option>
+<option>Tuesday</option>
+<option>Wednesday</option>
+<option>Thursday</option>
+<option>Friday</option>
+<option>Saturday</option>
+<option>Sunday</option>
+</select>
+
+<label>Start time</label>
+<input id="classStart" type="time">
+
+<label>End time</label>
+<input id="classEnd" type="time">
+
+<input id="classRoom" placeholder="Room number">
+
+<button onclick="addClass()">Add Class</button>
+
+<div id="classList"></div>
+</div>
+</section>
+
+<!-- ATTENDANCE -->
+
+<section id="attendanceView" class="view">
+
+<button class="back" onclick="showView('homeView')">← Home</button>
+
+<div class="card">
+<h2>📊 Attendance Calculator</h2>
+
+<input id="attended" type="number" min="0" placeholder="Classes attended">
+
+<input id="totalClasses" type="number" min="1" placeholder="Total classes">
+
+<button onclick="calculateAttendance()">Calculate</button>
+
+<h3 id="attendanceResult">Your result appears here.</h3>
+</div>
+</section>
+
+<!-- NOTES -->
+
+<section id="notesView" class="view">
+
+<button class="back" onclick="showView('homeView')">← Home</button>
+
+<div class="card">
+<h2>📝 My Study Notes</h2>
+
+<input id="noteTitle" placeholder="Note title">
+
+<textarea id="noteContent" placeholder="Write your notes here..."></textarea>
+
+<button id="saveNoteBtn" onclick="saveNote()">Save Note</button>
+
+<button class="secondary" onclick="clearNoteForm()">Clear</button>
+
+<input id="noteSearch" placeholder="Search notes..." oninput="displayNotes()">
+
+<div id="notesList"></div>
+</div>
+</section>
+
+<!-- TO DO -->
+
+<section id="todoView" class="view">
+
+<button class="back" onclick="showView('homeView')">← Home</button>
+
+<div class="card">
+<h2>✅ Daily To-do List</h2>
+
+<input id="todoInput" placeholder="Enter a task">
+
+<button onclick="addTodo()">Add Task</button>
+
+<div id="todoList"></div>
+</div>
+</section>
+
+<!-- STUDY TIMER -->
+
+<section id="studyTimerView" class="view">
+
+<button class="back" onclick="showView('homeView')">← Home</button>
+
+<div class="card timer-card">
+
+<h2>⏱️ Pomodoro Study Timer</h2>
+
+<p id="timerMode">Study Time 📚</p>
+
+<div id="timerDisplay" class="timer-display">25:00</div>
+
+<button onclick="startTimer()">Start</button>
+
+<button class="secondary" onclick="pauseTimer()">Pause</button>
+
+<button class="delete" onclick="resetTimer()">Reset</button>
+
+<p>25 minutes study + 5 minutes break</p>
+
+</div>
+</section>
+
+<!-- EXAM COUNTDOWN -->
+
+<section id="examView" class="view">
+
+<button class="back" onclick="showView('homeView')">← Home</button>
+
+<div class="card">
+
+<h2>🎯 Exam Countdown</h2>
+
+<input id="examName" placeholder="Enter exam name">
+
+<label>Exam date</label>
+<input id="examDate" type="date">
+
+<button onclick="addExam()">Add Exam</button>
+
+<h3>Upcoming Exams</h3>
+
+<div id="examList"></div>
+
+</div>
+</section>
+
+</main>
+
+<footer>
+<p>Made with ❤️ for students</p>
+<p>Student Life Hub © 2026</p>
+</footer>
+
+<script>
+
+// STORAGE
+
+function loadData(key) {
+    try {
+        return JSON.parse(localStorage.getItem(key)) || [];
+    } catch {
+        return [];
+    }
+}
+
+function saveData(key,data) {
+    localStorage.setItem(key,JSON.stringify(data));
+}
+
+let assignments = loadData("slh_assignments");
+let classes = loadData("slh_classes");
+let notes = loadData("slh_notes");
+let todos = loadData("slh_todos");
+let exams = loadData("slh_exams");
+
+let editingNoteId = null;
+
+// NAVIGATION
+
+function showView(id) {
+    document.querySelectorAll(".view").forEach(v => {
+        v.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+
+    window.scrollTo(0,0);
+
+    updateStats();
+}
+
+// COMMON FUNCTIONS
+
+function createButton(label,action,style="") {
+    const btn = document.createElement("button");
+    btn.textContent = label;
+    btn.className = style;
+    btn.onclick = action;
+    return btn;
+}
+
+function makeItem(title,detail) {
+    const item = document.createElement("div");
+    item.className = "item";
+
+    const heading = document.createElement("strong");
+    heading.textContent = title;
+
+    const info = document.createElement("p");
+    info.textContent = detail;
+
+    item.append(heading,info);
+
+    return item;
+}
+
+// ASSIGNMENTS
+
+function addAssignment() {
+
+    const name = document.getElementById("assignmentName").value.trim();
+    const date = document.getElementById("assignmentDate").value;
+
+    if(!name) return alert("Enter assignment name.");
+
+    assignments.push({
+        id:Date.now(),
+        name,
+        date,
+        completed:false
+    });
+
+    saveData("slh_assignments",assignments);
+
+    document.getElementById("assignmentName").value="";
+    document.getElementById("assignmentDate").value="";
+
+    displayAssignments();
+    updateStats();
+}
+
+function displayAssignments() {
+
+    const list = document.getElementById("assignmentList");
+    list.replaceChildren();
+
+    if(!assignments.length) {
+        list.textContent="No assignments yet.";
+        return;
+    }
+
+    assignments.forEach(task => {
+
+        const item = makeItem(
+            task.name,
+            task.date ? "Due: "+task.date : "No due date"
+        );
+
+        if(task.completed) item.classList.add("completed");
+
+        item.append(
+            createButton(task.completed?"Undo":"Complete",() => {
+                task.completed = !task.completed;
+                saveData("slh_assignments",assignments);
+                displayAssignments();
+                updateStats();
+            },"complete"),
+
+            createButton("Delete",() => {
+                assignments = assignments.filter(t=>t.id!==task.id);
+                saveData("slh_assignments",assignments);
+                displayAssignments();
+                updateStats();
+            },"delete")
+        );
+
+        list.appendChild(item);
+    });
+}
+
+// TIMETABLE
+
+function addClass() {
+
+    const subject = document.getElementById("subjectName").value.trim();
+    const day = document.getElementById("classDay").value;
+    const start = document.getElementById("classStart").value;
+    const end = document.getElementById("classEnd").value;
+    const room = document.getElementById("classRoom").value.trim();
+
+    if(!subject || !day || !start || !end) {
+        return alert("Fill all required fields.");
+    }
+
+    if(end <= start) return alert("End time must be later.");
+
+    classes.push({
+        id:Date.now(),subject,day,start,end,room
+    });
+
+    saveData("slh_classes",classes);
+
+    ["subjectName","classDay","classStart","classEnd","classRoom"]
+    .forEach(id=>document.getElementById(id).value="");
+
+    displayClasses();
+    updateStats();
+}
+
+function displayClasses() {
+
+    const list = document.getElementById("classList");
+    list.replaceChildren();
+
+    const days = [
+        "Monday","Tuesday","Wednesday",
+        "Thursday","Friday","Saturday","Sunday"
+    ];
+
+    if(!classes.length) {
+        list.textContent="No classes scheduled.";
+        return;
+    }
+
+    days.forEach(day => {
+
+        const dayClasses = classes
+            .filter(c=>c.day===day)
+            .sort((a,b)=>a.start.localeCompare(b.start));
+
+        if(!dayClasses.length) return;
+
+        const heading = document.createElement("h3");
+        heading.textContent=day;
+        list.appendChild(heading);
+
+        dayClasses.forEach(cls => {
+
+            const item = makeItem(
+                cls.subject,
+                cls.start+" - "+cls.end+
+                (cls.room?" | Room: "+cls.room:"")
+            );
+
+            item.appendChild(createButton("Delete",()=>{
+                classes=classes.filter(c=>c.id!==cls.id);
+                saveData("slh_classes",classes);
+                displayClasses();
+                updateStats();
+            },"delete"));
+
+            list.appendChild(item);
+        });
+    });
+}
+
+// ATTENDANCE
+
+function calculateAttendance() {
+
+    const a = document.getElementById("attended").value;
+    const t = document.getElementById("totalClasses").value;
+
+    const attended = Number(a);
+    const total = Number(t);
+
+    const result = document.getElementById("attendanceResult");
+
+    if(a==="" || t==="" || total<=0 ||
+       attended<0 || attended>total) {
+        result.textContent="Please enter valid numbers.";
+        return;
+    }
+
+    result.textContent =
+        "Your attendance: "+(attended/total*100).toFixed(2)+"%";
+}
+
+// NOTES
+
+function saveNote() {
+
+    const title=document.getElementById("noteTitle").value.trim();
+    const content=document.getElementById("noteContent").value.trim();
+
+    if(!title || !content) return alert("Enter title and content.");
+
+    if(editingNoteId!==null) {
+
+        notes=notes.map(n=>n.id===editingNoteId
+            ? {...n,title,content}:n);
+
+    } else {
+
+        notes.push({id:Date.now(),title,content});
+    }
+
+    saveData("slh_notes",notes);
+
+    clearNoteForm();
+    displayNotes();
+    updateStats();
+}
+
+function displayNotes() {
+
+    const list=document.getElementById("notesList");
+    const search=document.getElementById("noteSearch").value.toLowerCase();
+
+    list.replaceChildren();
+
+    const filtered=notes.filter(n=>
+        n.title.toLowerCase().includes(search) ||
+        n.content.toLowerCase().includes(search)
+    );
+
+    if(!filtered.length) {
+        list.textContent="No matching notes.";
+        return;
+    }
+
+    filtered.forEach(note=>{
+
+        const item=makeItem(note.title,note.content);
+
+        item.append(
+            createButton("Edit",()=>{
+                editingNoteId=note.id;
+                document.getElementById("noteTitle").value=note.title;
+                document.getElementById("noteContent").value=note.content;
+                document.getElementById("saveNoteBtn").textContent="Update Note";
+                window.scrollTo(0,0);
+            },"secondary"),
+
+            createButton("Delete",()=>{
+                notes=notes.filter(n=>n.id!==note.id);
+
+                if(editingNoteId===note.id) clearNoteForm();
+
+                saveData("slh_notes",notes);
+                displayNotes();
+                updateStats();
+            },"delete")
+        );
+
+        list.appendChild(item);
+    });
+}
+
+function clearNoteForm() {
+    editingNoteId=null;
+    document.getElementById("noteTitle").value="";
+    document.getElementById("noteContent").value="";
+    document.getElementById("saveNoteBtn").textContent="Save Note";
+}
+
+// TO DO LIST
+
+function addTodo() {
+
+    const input=document.getElementById("todoInput");
+    const name=input.value.trim();
+
+    if(!name) return alert("Enter a task.");
+
+    todos.push({
+        id:Date.now(),
+        name,
+        completed:false
+    });
+
+    saveData("slh_todos",todos);
+
+    input.value="";
+    displayTodos();
+}
+
+function displayTodos() {
+
+    const list=document.getElementById("todoList");
+    list.replaceChildren();
+
+    if(!todos.length) {
+        list.textContent="No tasks yet.";
+        return;
+    }
+
+    todos.forEach(todo=>{
+
+        const item=makeItem(
+            todo.name,
+            todo.completed?"Completed":"Pending"
+        );
+
+        if(todo.completed) item.classList.add("completed");
+
+        item.append(
+            createButton(todo.completed?"Undo":"Complete",()=>{
+                todo.completed=!todo.completed;
+                saveData("slh_todos",todos);
+                displayTodos();
+            },"complete"),
+
+            createButton("Delete",()=>{
+                todos=todos.filter(t=>t.id!==todo.id);
+                saveData("slh_todos",todos);
+                displayTodos();
+            },"delete")
+        );
+
+        list.appendChild(item);
+    });
+}
+
+// STUDY TIMER
+
+let timerSeconds=25*60;
+let timerInterval=null;
+let isBreak=false;
+
+function updateTimerDisplay() {
+
+    const minutes=Math.floor(timerSeconds/60);
+    const seconds=timerSeconds%60;
+
+    document.getElementById("timerDisplay").textContent=
+        String(minutes).padStart(2,"0")+":"+
+        String(seconds).padStart(2,"0");
+}
+
+function startTimer() {
+
+    if(timerInterval!==null) return;
+
+    timerInterval=setInterval(()=>{
+
+        if(timerSeconds>0) {
+
+            timerSeconds--;
+            updateTimerDisplay();
+
+        } else {
+
+            pauseTimer();
+
+            alert(isBreak?
+                "Break finished! Time to study 📚":
+                "Study completed! Take a break 🎉"
+            );
+
+            isBreak=!isBreak;
+            timerSeconds=isBreak?5*60:25*60;
+
+            document.getElementById("timerMode").textContent=
+                isBreak?"Break Time ☕":"Study Time 📚";
+
+            updateTimerDisplay();
+        }
+
+    },1000);
+}
+
+function pauseTimer() {
+    clearInterval(timerInterval);
+    timerInterval=null;
+}
+
+function resetTimer() {
+
+    pauseTimer();
+
+    isBreak=false;
+    timerSeconds=25*60;
+
+    document.getElementById("timerMode").textContent="Study Time 📚";
+
+    updateTimerDisplay();
+}
+
+// EXAM COUNTDOWN
+
+function addExam() {
+
+    const name=document.getElementById("examName").value.trim();
+    const date=document.getElementById("examDate").value;
+
+    if(!name || !date) return alert("Enter exam name and date.");
+
+    const today=new Date();
+    today.setHours(0,0,0,0);
+
+    const examDay=new Date(date+"T00:00:00");
+
+    if(examDay<today) return alert("Select a future date.");
+
+    if(exams.some(e=>e.name.toLowerCase()===name.toLowerCase() && e.date===date)) {
+        return alert("This exam is already added.");
+    }
+
+    exams.push({
+        id:Date.now(),
+        name,
+        date
+    });
+
+    saveData("slh_exams",exams);
+
+    document.getElementById("examName").value="";
+    document.getElementById("examDate").value="";
+
+    displayExams();
+}
+
+function displayExams() {
+
+    const list=document.getElementById("examList");
+    list.replaceChildren();
+
+    exams.sort((a,b)=>a.date.localeCompare(b.date));
+
+    if(!exams.length) {
+        list.textContent="No exams added yet.";
+        return;
+    }
+
+    const today=new Date();
+    today.setHours(0,0,0,0);
+
+    exams.forEach(exam=>{
+
+        const item=makeItem(exam.name,"Exam date: "+exam.date);
+
+        const examDay=new Date(exam.date+"T00:00:00");
+
+        const days=Math.round((examDay-today)/86400000);
+
+        const countdown=document.createElement("p");
+        countdown.className="exam-days";
+
+        countdown.textContent=days===0?
+            "Exam is today! 🎯":
+            days+" days remaining";
+
+        item.insertBefore(countdown,item.children[1]);
+
+        item.appendChild(createButton("Delete",()=>{
+            exams=exams.filter(e=>e.id!==exam.id);
+            saveData("slh_exams",exams);
+            displayExams();
+        },"delete"));
+
+        list.appendChild(item);
+    });
+}
+
+// DASHBOARD STATISTICS
+
+function updateStats() {
+
+    document.getElementById("taskCount").textContent=assignments.length;
+
+    document.getElementById("completedCount").textContent=
+        assignments.filter(a=>a.completed).length;
+
+    document.getElementById("notesCount").textContent=notes.length;
+
+    document.getElementById("classCount").textContent=classes.length;
+}
+
+// INITIALIZE
+
+document.getElementById("todayDate").textContent=
+    new Date().toLocaleDateString("en-IN",{
+        weekday:"long",
+        day:"numeric",
+        month:"long",
+        year:"numeric"
+    });
+
+document.getElementById("examDate").min=
+    new Date().toLocaleDateString("en-CA");
+
+displayAssignments();
+displayClasses();
+displayNotes();
+displayTodos();
+displayExams();
+updateStats();
+updateTimerDisplay();
+
+</script>
+
+</body>
+</html>
